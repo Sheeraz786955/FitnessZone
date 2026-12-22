@@ -1,0 +1,40 @@
+.editgrid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+.editgrid form {
+  margin: 0;
+  min-width: 0;
+}
+.editgrid h2 {
+  font-size: 22px;
+}
+.editgrid input:not([type="checkbox"]),
+.editgrid textarea,
+.editgrid select {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #353540;
+  background: #101014;
+  padding: 11px 12px;
+  margin-top: 7px;
+  min-height: 46px;
+}
+.editgrid textarea {
+  resize: vertical;
+}
+.editgrid label {
+  min-width: 0;
+}
+.editgrid input[type="checkbox"] {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@media (max-width: 480px) {
+  .editgrid .card {
+    padding: 16px;
+  }
+}

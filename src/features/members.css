@@ -1,0 +1,219 @@
+.members {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-width: 1250px;
+  margin: auto;
+}
+.members .stack,
+.members.stack,
+.members .fields,
+.members .filters,
+.members .columns {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.members .columns {
+  grid-template-columns: minmax(0, 1.35fr) minmax(310px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.members .fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+}
+.members .filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 14px;
+}
+.members .card {
+  min-width: 0;
+  margin: 0;
+}
+.members h2,
+.members .bill h3 {
+  font: 700 21px "Space Grotesk Variable";
+  letter-spacing: -0.03em;
+}
+.members .eyebrow {
+  margin: 0;
+}
+.members input:not([type="checkbox"]),
+.members select,
+.members textarea {
+  display: block;
+  background: #101014;
+  width: 100%;
+  border-radius: 9px;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #f8fafc;
+  border: 1px solid #353540;
+  min-width: 0;
+}
+.members label {
+  font-weight: 500;
+  color: #d4d4db;
+  min-width: 0;
+  font-size: 14px;
+}
+.members label :is(select, input:not([type="checkbox"]), textarea) {
+  margin-top: 7px;
+}
+.members input[type="checkbox"] {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.members textarea {
+  min-height: 95px;
+}
+.members small {
+  display: block;
+  font-size: 13px;
+  color: #a9abba;
+  margin: 3px 0;
+}
+.members .bill {
+  background: #101829;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #233458;
+}
+.members .bill div,
+.members .line,
+.members .tabs,
+.members .identity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.members .identity {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.members .bill div {
+  margin-top: 13px;
+  color: #bcc6d8;
+  font-size: 14px;
+}
+.members .bill div:last-child {
+  padding-top: 12px;
+  border-top: 1px solid #34415a;
+  color: white;
+  font-weight: 700;
+}
+.members a:not(.btn),
+.members .link {
+  color: #7db5ff;
+  display: block;
+  text-align: left;
+}
+.members .warning,
+.members [role="alert"] {
+  padding: 14px;
+  border-radius: 10px;
+  color: #fed192;
+  background: #37281d;
+}
+.members [role="alert"] {
+  color: #ffb2b2;
+  background: #3a2027;
+}
+.members .tabs {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.members .tabs button,
+.members .outlineBtn {
+  padding: 10px 14px;
+  border: 1px solid #373740;
+  border-radius: 9px;
+  text-transform: capitalize;
+}
+.members [aria-pressed="true"] {
+  color: white;
+  background: #2563eb;
+}
+.members button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.members .line + .line {
+  border-top: 1px solid #303039;
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.members .scroll {
+  overflow-x: auto;
+}
+.members table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 13px;
+}
+.members td,
+.members th {
+  padding: 14px 12px;
+  border-bottom: 1px solid #303039;
+}
+.members th {
+  color: #b8bac6;
+  background: #101014;
+}
+.members tr:hover {
+  background: #1d202b;
+}
+.members td a:not(.btn) {
+  display: inline-flex;
+}
+.members .face {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #22355a;
+  color: #aed0ff;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.members [data-status="Active"] {
+  background: #103127;
+  color: #87edb6;
+}
+.members [data-status="Expired"],
+.members [data-status="Cancelled"] {
+  background: #39212b;
+  color: #ffafbb;
+}
+.members [data-status="Awaiting payment"] {
+  background: #382d1e;
+  color: #ffd992;
+}
+@media (max-width: 1100px) {
+  .members .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 550px) {
+  .members .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .members .card {
+    padding: 16px;
+  }
+  .members .tabs button {
+    padding: 9px;
+  }
+  .members h1 {
+    font-size: 26px;
+  }
+  .members .line {
+    gap: 16px;
+  }
+}
