@@ -231,7 +231,15 @@ export function Application() {
       ) : plan?.active && d.settings.publicSubscriptionsEnabled ? (
         <Registration key={plan.id} publicPlan={plan.id} />
       ) : (
-        <h1>Membership unavailable</h1>
+        <>
+          <h1>Membership unavailable</h1>
+          {!d.settings.publicSubscriptionsEnabled && (
+            <p>
+              Online applications are closed. Contact the gym for membership
+              enquiries.
+            </p>
+          )}
+        </>
       )}
       <Link className="accent" to="/plans">
         Back to plans
@@ -519,8 +527,8 @@ export function Registration({
                 </select>
               </label>
               <small>
-                Record only payments already received. Membership stays inactive
-                pending activation.
+                Record only payments already received. Full payment is required
+                for activation.
               </small>
             </>
           ) : (

@@ -23,6 +23,7 @@ const schema = z.object({
 const email = "admin@fitzone.com",
   password = "FitZone@123";
 export function Login() {
+  const gymName = useApp((s) => s.data!.settings.gymName);
   const [visible, show] = useState(false);
   const {
     register,
@@ -37,7 +38,7 @@ export function Login() {
     <div className="login">
       <div className="eyebrow">Administrator portal</div>
       <h1>Welcome back</h1>
-      <p className="muted">Sign in to manage FitZone Fitness.</p>
+      <p className="muted">Sign in to manage {gymName}.</p>
       <form
         noValidate
         onSubmit={handleSubmit((v) => {

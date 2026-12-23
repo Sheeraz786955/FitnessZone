@@ -1,3 +1,6 @@
+import { eligible, assignTrainer } from "./trainers";
+export { eligible };
+import { pay, shift, evaluate, term } from "./ledger";
 import { record, nextCode } from "../data/demo";
 import { Member as memberSchema, SubscriptionRequest } from "../schemas/models";
 import {
@@ -12,7 +15,6 @@ import type {
   Subscription,
   InvoiceItem,
   Payment,
-  Trainer,
 } from "../types";
 
 export type Person = Pick<
@@ -45,14 +47,6 @@ export function matches(d: Data, phone: string, except?: string) {
     (m) => m.id !== except && normalize(m.phone) === normalize(phone),
   );
 }
-export function eligible(d: Data, t: Trainer) {
-  return (
-    t.status === "active" &&
-    (!t.maximumMembers ||
-      d.trainerAssignments.filter((a) => a.trainerId === t.id && !a.endedAt)
-        .length < t.maximumMembers)
-  );
-}
 export function quote(d: Data, c: Choice, memberId?: string) {
   const plan = d.plans.find((p) => p.id === c.planId && p.active);
   if (!plan) throw Error("Choose an available plan.");
@@ -70,6 +64,7 @@ export function quote(d: Data, c: Choice, memberId?: string) {
   );
   const value = c.discountValue ?? 0;
   if (
+    ((!c.discountType || c.discountType === "none") && value !== 0) ||
     !Number.isSafeInteger(value) ||
     value < 0 ||
     value > (c.discountType === "percentage" ? 100 : plan.price)
@@ -243,55 +238,9 @@ export function enroll(d: Data, m: Member, start: string, c: Choice) {
     totalPayable: total,
     issuedAt: now,
   });
-  if (c.trainerId)
-    d.trainerAssignments.push({
-      ...record(),
-      trainerId: c.trainerId,
-      memberId,
-      subscriptionId: s.id,
-      assignedAt: now,
-    });
-  if (amount) {
-    let remaining = amount;
-    const allocations = items
-      .map((i) => {
-        const paid = Math.min(remaining, i.netAmount);
-        remaining -= paid;
-        return { invoiceItemId: i.id, amount: paid };
-      })
-      .filter((x) => x.amount);
-    const g = d.settings;
-    d.payments.push({
-      ...record(),
-      memberId,
-      invoiceId: inv.id,
-      paymentCode: nextCode(d, "payment"),
-      receiptNumber: nextCode(d, "receipt"),
-      amount,
-      allocations,
-      method: c.method ?? "cash",
-      paymentDate: today(),
-      receiptSnapshot: {
-        gymName: g.gymName,
-        gymAddress: g.address,
-        gymPhone: g.phone,
-        memberName: m.fullName,
-        memberCode: m.memberCode,
-        invoiceNumber,
-        planName: plan.name,
-        membershipFee: plan.price,
-        admissionFee: admission,
-        personalTrainingFee: training,
-        discount,
-        totalPayable: total,
-        previousPayments: 0,
-        currentPayment: amount,
-        balanceAfterPayment: total - amount,
-        paymentStatus: amount === total ? "fully_paid" : "partially_paid",
-        receiptFooter: g.receiptFooter,
-      },
-    });
-  }
+  if (c.trainerId) assignTrainer(d, s.id, c.trainerId);
+  if (amount) pay(d, inv.id, amount, c.method ?? "cash");
+  else evaluate(d);
   return s.id;
 }
 type Decision =
@@ -372,4 +321,40 @@ export function archive(d: Data, id: string, archived: boolean) {
     entityId: id,
     description: m.memberCode,
   });
+}
+
+export function renew(
+  d: Data,
+  id: string,
+  choice: Choice,
+  requested = today(),
+) {
+  const old = d.subscriptions.find((x) => x.id === id)!;
+  const { status } = term(d, old);
+  if (
+    !old.expiryDate ||
+    !["Active", "Expiring soon", "Expired"].includes(status) ||
+    d.subscriptions.some(
+      (x) =>
+        x.memberId === old.memberId &&
+        !x.cancelledAt &&
+        x !== old &&
+        (!x.expiryDate || x.expiryDate > old.expiryDate!),
+    )
+  )
+    throw Error("Only the latest eligible membership can be renewed.");
+  const start =
+    status === "Expired"
+      ? requested < today()
+        ? today()
+        : requested
+      : shift(old.expiryDate, 1);
+  const next = enroll(
+    d,
+    d.members.find((m) => m.id === old.memberId)!,
+    start,
+    choice,
+  );
+  d.subscriptions.find((x) => x.id === next)!.renewedFromId = id;
+  return next;
 }

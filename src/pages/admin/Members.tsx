@@ -1,3 +1,6 @@
+import { download } from "../../services/analytics";
+import { WhatsApp } from "../../features/WhatsApp";
+import { Assignment } from "../../features/Assignment";
 import { useState } from "react";
 import { Link, useParams, useLocation } from "react-router-dom";
 import { Plus, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
@@ -110,6 +113,31 @@ function Directory() {
           <div className="eyebrow">Directory</div>
           <h1>Members</h1>
         </div>
+        <button
+          className="outlineBtn"
+          disabled={!rows.length}
+          onClick={() =>
+            download(
+              rows.map(
+                ({ m, plan, status, payment, balance, trainer, expiry }) => ({
+                  ID: m.memberCode,
+                  Member: m.fullName,
+                  Phone: m.phone,
+                  Email: m.email ?? "",
+                  Plan: plan,
+                  Status: status,
+                  Payment: payment,
+                  Balance: balance,
+                  Trainer: trainer,
+                  Expiry: expiry,
+                }),
+              ),
+              "Members",
+            )
+          }
+        >
+          Export CSV
+        </button>
         <Link className="btn" to={root + "/new"}>
           <Plus size={18} />
           Add member
@@ -224,7 +252,8 @@ function Directory() {
                           <td>{expiry}</td>
                           <td>
                             <Link to={root + "/" + m.id}>View</Link> ·{" "}
-                            <Link to={root + "/" + m.id + "/edit"}>Edit</Link>
+                            <Link to={root + "/" + m.id + "/edit"}>Edit</Link> ·{" "}
+                            <WhatsApp member={m} />
                           </td>
                         </tr>
                       ),
@@ -284,6 +313,8 @@ function Profile({ m }: { m: Member }) {
               <h1>{m.fullName}</h1>
             </div>
           </div>
+          <WhatsApp member={m} />
+          <Link to={root + "/" + m.id + "/card"}>Print ID card</Link>
           <Link className="btn" to={root + "/" + m.id + "/edit"}>
             <Pencil size={16} />
             Edit member
@@ -300,7 +331,7 @@ function Profile({ m }: { m: Member }) {
           }).map(([k, x]) => (
             <div key={k}>
               <small>{k}</small>
-              {x}
+              <span>{x}</span>
             </div>
           ))}
         </div>
@@ -373,7 +404,9 @@ function Profile({ m }: { m: Member }) {
                     </small>
                   </div>
                   <div>
-                    {invoice.invoiceNumber} · {pkr(invoice.totalPayable)}
+                    <Link to={"/admin/subscriptions?id=" + s.id}>
+                      {invoice.invoiceNumber} · {pkr(invoice.totalPayable)} →
+                    </Link>
                     {invoice.items.map((x) => (
                       <small key={x.id}>
                         {x.description} · {pkr(x.netAmount)}
@@ -388,7 +421,9 @@ function Profile({ m }: { m: Member }) {
             ? payments.map((p) => (
                 <div key={p.id} className="line">
                   <div>
-                    {p.receiptNumber} · {p.paymentDate}
+                    <Link to={"/admin/payments/" + p.id + "/receipt"}>
+                      {p.receiptNumber} · {p.paymentDate}
+                    </Link>
                     <small>
                       {p.paymentCode} · {p.method}
                     </small>
@@ -399,13 +434,15 @@ function Profile({ m }: { m: Member }) {
               ))
             : "No payments recorded.")}
         {tab === "Trainer" &&
+          v.terms.map(({ s }) => <Assignment key={s.id} s={s} />)}
+        {tab === "Trainer" &&
           (assignments.length
             ? assignments.map((a) => (
                 <div key={a.id}>
                   {d.trainers.find((t) => t.id === a.trainerId)?.fullName}
                   <small>
                     {a.assignedAt.slice(0, 10)} –{" "}
-                    {a.endedAt?.slice(0, 10) ?? "Current"}
+                    {a.endedAt?.slice(0, 10) ?? "Current"} {a.endReason}
                   </small>
                 </div>
               ))

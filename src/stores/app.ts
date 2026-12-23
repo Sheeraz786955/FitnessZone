@@ -1,6 +1,9 @@
+import { reminders } from "../services/reminders";
+import { evaluate } from "../services/ledger";
+import { today } from "../utils/date";
 import { create } from "zustand";
 import { toast } from "sonner";
-import { flag, keys, load, save, raw } from "../services/storage";
+import { storageLimit, flag, keys, load, save, raw } from "../services/storage";
 import type { FitZoneAppData } from "../types";
 interface State {
   data?: FitZoneAppData;
@@ -38,14 +41,20 @@ export const useApp = create<State>((set, get) => ({
   commit(change) {
     const data = get().data;
     if (data) {
-      set({ data: save(data, change) });
+      set({
+        data: save(data, (draft) => {
+          change(draft);
+          evaluate(draft);
+          reminders(draft);
+        }),
+      });
       warnSize();
     }
   },
 }));
 export function warnSize() {
   try {
-    if ((raw()?.length ?? 0) * 2 > 2700000)
+    if ((raw()?.length ?? 0) * 2 > storageLimit * 0.9)
       toast.warning("Local records are approaching 3 MB. Back up your data.");
   } catch {
     /* handled at startup */
@@ -60,3 +69,24 @@ window.addEventListener("storage", (e) => {
   if ((e.key === keys.auth || !e.key) && !e.newValue)
     useApp.setState({ auth: false });
 });
+
+let lastDay = today();
+export function refreshLifecycle() {
+  const { data } = useApp.getState();
+  if (!data) return;
+  try {
+    const draft = structuredClone(data);
+    const changed = evaluate(draft);
+    if (reminders(draft) || changed)
+      useApp.setState({ data: save(data, (x) => Object.assign(x, draft)) });
+    else if (lastDay !== today()) useApp.setState({ data: draft });
+    lastDay = today();
+  } catch (e) {
+    toast.error(
+      e instanceof Error ? e.message : "Could not update memberships",
+    );
+  }
+}
+window.addEventListener("focus", refreshLifecycle);
+window.setInterval(refreshLifecycle, 60000);
+refreshLifecycle();

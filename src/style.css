@@ -403,3 +403,40 @@ dialog::backdrop {
     padding: 18px;
   }
 }
+.waButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #86efac;
+  border: 1px solid #265346;
+  background: #102821;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+dialog[aria-label="WhatsApp preview"] {
+  width: min(92vw, 490px);
+  margin: auto;
+  border-radius: 14px;
+}
+.brand span {
+  flex: none;
+  overflow: hidden;
+}
+.gymbrand {
+  display: block;
+  max-width: 154px;
+  font-size: 17px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+}
+.slogan {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .gymbrand {
+    max-width: 80px;
+    font-size: 12px;
+  }
+}

@@ -1,3 +1,4 @@
+import { saved } from "../../features/SettingsGuard";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ function useSave(change: (d: FitZoneAppData, f: FormData) => void) {
     const form = new FormData(e.currentTarget);
     try {
       useApp.getState().commit((d) => change(d, form));
+      saved(e.currentTarget);
       set("");
       toast.success("Changes saved");
     } catch (e) {
@@ -93,7 +95,7 @@ function Edit({ plan }: { plan: MembershipPlan }) {
     </form>
   );
 }
-function Fees() {
+export function Fees() {
   const d = useApp((s) => s.data!),
     s = d.settings;
   const { submit, error } = useSave(({ settings }, f) =>
@@ -107,7 +109,7 @@ function Fees() {
   );
   return (
     <form className="card" onSubmit={submit}>
-      <h2>Membership fees</h2>
+      <h2>Admission fee</h2>
       <p className="muted">
         Changes apply to new obligations and future training selections.
       </p>
@@ -124,6 +126,7 @@ function Fees() {
         name="fee"
         value={s.admissionFee}
       />
+      <h2 id="config-5">Personal training</h2>
       <label>
         <input
           name="training"
@@ -142,7 +145,7 @@ function Fees() {
     </form>
   );
 }
-function Waivers() {
+export function Waivers() {
   const d = useApp((s) => s.data!);
   const options = d.admissionObligations
     .map((a) => ({ ...a, ...admissionState(d, a.memberId) }))
@@ -189,29 +192,19 @@ function Waivers() {
     </form>
   );
 }
-export default function Pricing({ fees }: { fees: boolean }) {
+export default function Pricing() {
   const d = useApp((s) => s.data!);
   return (
     <div className="pricing">
-      <div className="eyebrow">FitZone Fitness</div>
-      <h1>{fees ? "Fee settings" : "Membership plans"}</h1>
-      <Link
-        className="text-blue-400 inline-block my-4"
-        to={fees ? "/admin/plans" : "/admin/settings"}
-      >
-        {fees ? "Manage plans" : "Configure fees and waivers"} →
+      <div className="eyebrow">{d.settings.gymName}</div>
+      <h1>Membership plans</h1>
+      <Link className="text-blue-400 inline-block my-4" to="/admin/settings">
+        Configure fees and waivers →
       </Link>
       <div className="editgrid">
-        {fees ? (
-          <>
-            <Fees />
-            <Waivers
-              key={d.admissionObligations.map((a) => a.waivedAmount).join(",")}
-            />
-          </>
-        ) : (
-          d.plans.map((p) => <Edit plan={p} key={p.id} />)
-        )}
+        {d.plans.map((p) => (
+          <Edit plan={p} key={p.id} />
+        ))}
       </div>
     </div>
   );

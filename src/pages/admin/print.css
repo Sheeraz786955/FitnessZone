@@ -1,0 +1,152 @@
+.printtools,
+.paperline,
+.iddates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.printtools {
+  margin-bottom: 28px;
+}
+.sheet {
+  overflow: auto;
+}
+.idprint,
+.paper {
+  margin: auto;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.idprint {
+  width: 85.6mm;
+  height: 53.98mm;
+  padding: 3mm 4mm;
+  background: linear-gradient(120deg, #101827 50%, #173d95);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 8pt;
+  border-top: 1.4mm solid #3b82f6;
+}
+.idprint header,
+.idperson,
+.paper h2 {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+}
+.idprint header {
+  font-size: 10pt;
+  line-height: 1.1;
+}
+.idperson h2 {
+  line-height: 1.1;
+}
+.idperson img,
+.idperson > span {
+  width: 15mm;
+  height: 15mm;
+  flex: none;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #2563eb;
+  border-radius: 3mm;
+  font-size: 14pt;
+}
+.idperson small {
+  font-size: 8pt;
+  color: #bddeff;
+}
+.idstate {
+  background: #2563eb;
+  padding: 1mm 2mm;
+  letter-spacing: 0.05em;
+}
+.idprint footer {
+  font-size: 7pt;
+}
+.paper {
+  width: 210mm;
+  min-height: 296mm;
+  background: white;
+  color: #131a2b;
+  padding: 16mm;
+  font-size: 11pt;
+}
+.paper header {
+  border-bottom: 1.4mm solid #2563eb;
+  padding-bottom: 6mm;
+}
+.paper h2 {
+  color: #184ebc;
+  font-size: 20pt;
+}
+.paper h1 {
+  margin: 8mm 0;
+}
+.paper h1 span {
+  color: #b91c1c;
+  float: right;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm;
+  margin-bottom: 8mm;
+}
+.facts small {
+  display: block;
+  color: #4b5563;
+}
+.paperline {
+  padding: 3mm;
+  border-bottom: 1px solid #d3def0;
+}
+.paperline:last-of-type {
+  background: #dbeafe;
+  font-weight: bold;
+}
+.paper footer {
+  margin-top: 10mm;
+}
+
+@media print {
+  body:has(.printview),
+  body:has(.printview) #root,
+  .shell:has(.printview),
+  .shell:has(.printview) > div,
+  .content:has(.printview),
+  .printview,
+  .sheet {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  .shell:has(.printview) .desktop,
+  .shell:has(.printview) .bar,
+  .printtools,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  .idprint,
+  .paper {
+    margin: 0;
+    break-inside: avoid;
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+  body:has(.printview) #root > :not(.shell) {
+    display: none !important;
+  }
+}

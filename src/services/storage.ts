@@ -2,6 +2,7 @@ import { admissionState } from "../utils/fees";
 import { FitZoneAppData } from "../schemas/models";
 import type { FitZoneAppData as Data } from "../types";
 import { seed } from "../data/demo";
+export const storageLimit = 3 * 1024 * 1024;
 export const keys = {
   data: "fitzone_data_v2",
   auth: "fitzone_auth_v2",
@@ -130,7 +131,10 @@ export function validate(value: unknown) {
       inv &&
         r.invoiceNumber === inv.invoiceNumber &&
         r.totalPayable === inv.totalPayable &&
-        r.totalPayable - r.previousPayments - p.amount ===
+        r.totalPayable -
+          (r.closedAmount ?? 0) -
+          r.previousPayments -
+          p.amount ===
           r.balanceAfterPayment,
     );
     for (const a of p.allocations) {

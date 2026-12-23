@@ -1,0 +1,109 @@
+.dash {
+  overflow-wrap: anywhere;
+}
+.dash .stats,
+.dashgrid {
+  gap: 16px;
+}
+.dashgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+.dash .card,
+.dash .stats a {
+  min-width: 0;
+}
+.dash .stats section {
+  height: 100%;
+  color: #b6bfce;
+  padding: 20px;
+}
+.dash .stats strong {
+  display: block;
+  font: 700 clamp(20px, 1.75vw, 29px) "Space Grotesk Variable";
+  color: #fff;
+  margin-top: 12px;
+}
+.dash .stats a:nth-child(3) section {
+  background: linear-gradient(120deg, #153681, #112049);
+  border-color: #2759b7;
+}
+.dash h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.dash small {
+  color: #a1a1aa;
+  font-size: 13px;
+}
+.shortcuts,
+.shortcuts a,
+.dashrow,
+.distribution {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shortcuts {
+  margin: 22px 0;
+}
+.shortcuts a,
+.waButton {
+  padding: 10px 13px;
+  background: #16161b;
+  border: 1px solid #30303b;
+  border-radius: 9px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.shortcuts a:first-child {
+  background: #2563eb;
+  color: white;
+}
+.dashrow {
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff0d;
+  color: #c2c9d4;
+}
+.dashrow strong {
+  color: #f8fafc;
+  font-weight: 550;
+}
+.distribution > div {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.distribution p {
+  margin: 7px 0;
+}
+@media (max-width: 1100px) {
+  .dashgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .shortcuts a {
+    flex: 1 1 135px;
+    font-size: 12px;
+    padding: 10px 7px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 1439px) {
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shortcuts a {
+    justify-content: center;
+  }
+}
+@media (min-width: 1440px) {
+  .shortcuts a {
+    flex: 1;
+    justify-content: center;
+  }
+}

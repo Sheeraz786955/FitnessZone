@@ -1,3 +1,5 @@
+import { publicContent } from "../../utils/content";
+import { international } from "../../services/reminders";
 import { Application } from "../../features/Enrollment";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -84,9 +86,7 @@ function Hero() {
 }
 function Intro() {
   const s = settings();
-  const facilities = s.facilities.length
-    ? s.facilities
-    : ["Free weights", "Cardio equipment", "Personal training space"];
+  const { facilities } = publicContent(s);
   return (
     <section className="wrap blockspace">
       <div className="split">
@@ -94,11 +94,7 @@ function Intro() {
         <div>
           <div className="eyebrow">About us</div>
           <h2>Inside {s.gymName}</h2>
-          <p>
-            {s.description === "Fitness club"
-              ? "Start with a warm-up, move to the weights and finish with a stretch. Our gym brings strength and cardio equipment together on one floor, with room for independent workouts and one-on-one coaching."
-              : s.description}
-          </p>
+          <p>{s.description}</p>
           <Link className="accent" to="/contact">
             Plan your visit <ArrowRight size={18} />
           </Link>
@@ -128,6 +124,12 @@ function Plans() {
       <div className="wrap blockspace">
         <div className="eyebrow">Membership plans</div>
         <h2>Choose your membership</h2>
+        {!s.publicSubscriptionsEnabled && (
+          <p role="status">
+            Online applications are closed. Contact the gym for membership
+            enquiries.
+          </p>
+        )}
         <div className="prices">
           {[...plans]
             .sort((a, b) => a.durationMonths - b.durationMonths)
@@ -244,16 +246,7 @@ function Benefits() {
   return (
     <div className="band">
       <div className="wrap perks">
-        {(s.benefits.length
-          ? s.benefits
-          : [
-              "Open seven days a week",
-              "Four membership options",
-              ...(s.personalTrainingEnabled
-                ? ["Optional personal coaching"]
-                : []),
-            ]
-        ).map((v, i) => {
+        {publicContent(s).benefits.map((v, i) => {
           const Icon = [Clock, Dumbbell, Users][i % 3];
           return (
             <div key={i}>
@@ -268,37 +261,7 @@ function Benefits() {
 }
 function Faq() {
   const s = settings();
-  const list = s.faqs.length
-    ? s.faqs
-    : [
-        {
-          question: "When can I train?",
-          answer:
-            "Visit any day between " +
-            s.openingTime +
-            " and " +
-            s.closingTime +
-            " (Karachi time).",
-        },
-        {
-          question: "Which membership lengths are available?",
-          answer:
-            "Choose one, three, six or twelve calendar months. See Membership Plans for current availability.",
-        },
-        {
-          question: "Do I pay admission each time I renew?",
-          answer:
-            "No. Once your admission fee is paid or waived, it stays settled.",
-        },
-        {
-          question: "Is personal training included?",
-          answer: s.personalTrainingEnabled
-            ? "Coaching is optional and costs " +
-              pkr(s.personalTrainerMonthlyFee) +
-              " per month for your full membership term."
-            : "Personal training is currently unavailable.",
-        },
-      ];
+  const list = publicContent(s).faqs;
   return (
     <section className="wrap blockspace split faq">
       <div>
@@ -321,8 +284,7 @@ function Faq() {
 }
 function Contact() {
   const s = settings(),
-    digits = s.whatsappNumber.replace(/\D/g, ""),
-    wa = digits.replace(/^03/, "923");
+    wa = international(s.whatsappNumber);
   return (
     <section className="band">
       <div className="wrap blockspace split">
@@ -368,13 +330,7 @@ export function Site({ title }: { title: string }) {
   }, [pathname]);
   const logo = (
     <Link to="/" aria-label={s.gymName}>
-      {s.logo ? (
-        <img className="h-12" src={s.logo} alt={s.gymName} />
-      ) : s.gymName === "FitZone Fitness" ? (
-        <Brand />
-      ) : (
-        <h3>{s.gymName}</h3>
-      )}
+      <Brand />
     </Link>
   );
   const home = pathname === "/",

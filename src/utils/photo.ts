@@ -29,3 +29,26 @@ export async function compressPhoto(file: File) {
     img.close();
   }
 }
+export async function compressLogo(file: File) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+    throw Error("Choose a JPEG, PNG or WebP logo.");
+  const image = await createImageBitmap(file).catch(() => {
+    throw Error("Unreadable image.");
+  });
+  try {
+    const canvas = document.createElement("canvas");
+    for (const size of [192, 144, 96, 64]) {
+      const scale = Math.min(1, size / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      canvas
+        .getContext("2d")!
+        .drawImage(image, 0, 0, canvas.width, canvas.height);
+      const logo = canvas.toDataURL("image/webp", 0.78);
+      if (logo.length < 12500) return logo;
+    }
+    throw Error("Choose a simpler logo.");
+  } finally {
+    image.close();
+  }
+}

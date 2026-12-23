@@ -77,7 +77,8 @@ export function seed(empty = false) {
       ...record(),
       gymName: "FitZone Fitness",
       tagline: "Train. Transform. Achieve.",
-      description: "Fitness club",
+      description:
+        "Start with a warm-up, move to the weights and finish with a stretch. Our gym brings strength and cardio equipment together on one floor, with room for independent workouts and one-on-one coaching.",
       phone: "03000000000",
       email: "gym@example.com",
       address: "12 Example Road, Karachi",
@@ -98,7 +99,7 @@ export function seed(empty = false) {
       facilities: [],
       benefits: [],
       faqs: [],
-      receiptFooter: "Thank you for training with us.",
+      receiptFooter: "Thank you for choosing FitZone Fitness.",
     },
   };
   if (empty) return d;

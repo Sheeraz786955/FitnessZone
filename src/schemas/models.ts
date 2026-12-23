@@ -154,6 +154,8 @@ export const Allocation = z.object({ invoiceItemId: id, amount: positive });
 export const ReceiptSnapshot = z.object({
   gymName: required,
   gymAddress: str,
+  gymEmail: z.email().optional(),
+  gymLogo: profilePhoto,
   gymPhone: str,
   memberCode: required,
   memberName: required,
@@ -167,6 +169,7 @@ export const ReceiptSnapshot = z.object({
   previousPayments: money,
   currentPayment: positive,
   balanceAfterPayment: money,
+  closedAmount: money.optional(),
   paymentStatus: z.enum(["unpaid", "partially_paid", "fully_paid"]),
   receiptFooter: str,
 });
@@ -297,6 +300,7 @@ export const Notification = z.object({
   relatedRecordId: id.optional(),
   targetRoute: str.optional(),
   read: bool,
+  dismissed: bool.optional(),
   resolvedAt: time.optional(),
 });
 const clock = str.regex(/^([01]\d|2[0-3]):[0-5]\d$/);

@@ -1,3 +1,4 @@
+import { useApp } from "../stores/app";
 export function Plate() {
   return (
     <svg className="plate" viewBox="0 0 620 500" aria-hidden="true">
@@ -65,7 +66,11 @@ export function Plate() {
               >
                 <text fontSize="39" letterSpacing="5">
                   <textPath href="#arc" startOffset="50%">
-                    FITZONE
+                    {useApp
+                      .getState()
+                      .data!.settings.gymName.split(" ")[0]
+                      .toUpperCase()
+                      .slice(0, 10)}
                   </textPath>
                 </text>
                 <text x="148" fontSize="32">

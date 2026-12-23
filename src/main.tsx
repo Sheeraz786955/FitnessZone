@@ -1,12 +1,24 @@
+import "./features/members.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense, useEffect } from "react";
-import { HashRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import {
+  createHashRouter,
+  RouterProvider,
+  Routes,
+  Route,
+  Navigate,
+  Link,
+} from "react-router-dom";
 import { Toaster } from "sonner";
-import { Public } from "./pages/public/Public";
-import { Page } from "./pages/admin/Page";
+const Public = lazy(() =>
+  import("./pages/public/Public").then((x) => ({ default: x.Public })),
+);
+import SettingsGuard from "./features/SettingsGuard";
+const Settings = lazy(() => import("./pages/admin/Settings"));
+const Backup = lazy(() => import("./pages/admin/Backup"));
 import { useApp, warnSize } from "./stores/app";
 import { downloadRaw } from "./services/storage";
 import { items, details } from "./routes/items";
@@ -15,8 +27,18 @@ const Admin = lazy(() => import("./layouts/Admin"));
 const Pricing = lazy(() => import("./pages/admin/Pricing"));
 const Members = lazy(() => import("./pages/admin/Members"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
+const Finance = lazy(() => import("./pages/admin/Finance"));
+const Trainers = lazy(() => import("./pages/admin/Trainers"));
+const Salaries = lazy(() => import("./pages/admin/Salaries"));
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Reports = lazy(() => import("./pages/admin/Reports"));
+const Notifications = lazy(() => import("./pages/admin/Notifications"));
+const Print = lazy(() => import("./pages/admin/Print"));
 function App() {
-  const { auth, error } = useApp();
+  const { auth, error, data } = useApp();
+  useEffect(() => {
+    if (data) document.title = data.settings.gymName;
+  }, [data?.settings.gymName]);
   useEffect(warnSize, []);
   if (error)
     return (
@@ -35,7 +57,7 @@ function App() {
     <Suspense fallback={<Loading />}>
       <Routes>
         {Object.entries({
-          "/": "Train. Transform. Achieve.",
+          "/": "Home",
           about: "About",
           plans: "Plans",
           trainers: "Trainers",
@@ -60,19 +82,37 @@ function App() {
           element={auth ? <Admin /> : <Navigate replace to="/login" />}
         >
           <Route index element={<Navigate replace to="dashboard" />} />
-          {items.map(([path, title]) => (
+          {items.map(([path]) => (
             <Route
               key={path}
               path={path}
               element={
-                path === "members" ? (
+                path === "dashboard" ? (
+                  <Dashboard />
+                ) : path === "reports" ? (
+                  <Reports />
+                ) : path === "notifications" ? (
+                  <Notifications />
+                ) : path === "trainers" ? (
+                  <Trainers />
+                ) : path === "salaries" ? (
+                  <Salaries />
+                ) : ["subscriptions", "payments", "dues", "renewals"].includes(
+                    path,
+                  ) ? (
+                  <Finance key={path} mode={path} />
+                ) : path === "members" ? (
                   <Members />
                 ) : path === "requests" ? (
                   <Requests />
                 ) : path === "plans" || path === "settings" ? (
-                  <Pricing fees={path === "settings"} />
+                  <SettingsGuard key={path}>
+                    {path === "settings" ? <Settings /> : <Pricing />}
+                  </SettingsGuard>
+                ) : path === "backup" ? (
+                  <Backup />
                 ) : (
-                  <Page title={title} />
+                  <Missing />
                 )
               }
             />
@@ -82,10 +122,12 @@ function App() {
               key={path}
               path={path}
               element={
-                path.startsWith("members/") && !path.endsWith("/card") ? (
-                  <Members />
+                path.endsWith("/card") || path.endsWith("/receipt") ? (
+                  <Print card={path.endsWith("/card")} />
+                ) : path === "trainers/:id" ? (
+                  <Trainers />
                 ) : (
-                  <Page title={title} />
+                  <Members />
                 )
               }
             />
@@ -107,9 +149,10 @@ function Missing() {
     </div>
   );
 }
+const router = createHashRouter([{ path: "*", element: <App /> }]);
 createRoot(document.getElementById("root")!).render(
-  <HashRouter>
-    <App />
+  <>
+    <RouterProvider router={router} />
     <Toaster theme="dark" />
-  </HashRouter>,
+  </>,
 );

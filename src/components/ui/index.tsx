@@ -1,15 +1,27 @@
+import { useApp } from "../../stores/app";
 import { useRef, useEffect, type ComponentProps, type ReactNode } from "react";
 import { Dumbbell, LoaderCircle } from "lucide-react";
 export function Brand({ mini = false }) {
+  const s = useApp((x) => x.data!.settings);
   return (
-    <div className="brand">
+    <div className="brand" title={s.gymName}>
       <span>
-        <Dumbbell size={24} />
+        {s.logo ? (
+          <img className="size-10 object-contain" alt="" src={s.logo} />
+        ) : (
+          <Dumbbell size={24} />
+        )}
       </span>
       {!mini && (
         <div>
-          Fit<b>Zone</b>
-          <small>FITNESS</small>
+          {s.gymName === "FitZone Fitness" ? (
+            <>
+              Fit<b>Zone</b>
+              <small>FITNESS</small>
+            </>
+          ) : (
+            <strong className="gymbrand">{s.gymName}</strong>
+          )}
         </div>
       )}
     </div>
